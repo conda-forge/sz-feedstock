@@ -30,6 +30,10 @@ outputs:
       host:
         - zstd
         - hdf5
+        # conda-forge stopped building hdf5 for ppc64le at 2.1.0 build 102, whose CMake config still
+        # needs zlib's headers (fixed for the other platforms in conda-forge/hdf5-feedstock#302).
+        - if: ppc64le
+          then: zlib
         - if: osx
           then: llvm-openmp
     build:
@@ -196,6 +200,9 @@ outputs:
             - ${{ compiler('cxx') }}
             - cmake
             - ninja
+            # find_package(HDF5) needs it with ppc64le's hdf5 2.1.0; see sz-build.
+            - if: ppc64le
+              then: zlib
         script:
           - if: unix
             then: bash test/hdf5-plugin/run_test.sh
